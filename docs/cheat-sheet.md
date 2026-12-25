@@ -1,29 +1,24 @@
-<div align="center">
+# Quick Reference
 
-# 30-Second Quick Revision Cheat Sheet
+**Scope:** Phases 1–3
 
-![Scope](https://img.shields.io/badge/Scope-Phases_1_→_3-2979FF?style=flat-square)
-![Purpose](https://img.shields.io/badge/Purpose-Rapid_Revision-00C853?style=flat-square)
-
-[← Home](../README.md) · [Phase 1](phase-1.md) · [Phase 2](phase-2.md) · [Phase 3](phase-3.md) · **Cheat Sheet**
-
-</div>
+[Home](../README.md) · [Phase 1](phase-1.md) · [Phase 2](phase-2.md) · [Phase 3](phase-3.md) · **Quick Reference**
 
 ---
 
-## 1. Which Plot Should I Pick?
+## 1. Plot Selection
 
-| Scenario | Best Plot(s) | What It Shows |
+| Scenario | Plot(s) | Purpose |
 | :--- | :--- | :--- |
-| **1 Categorical** | `sns.countplot()` · `plt.pie(autopct=...)` | Exact class counts & percentage share |
-| **1 Numerical** | `sns.displot(kde=True)` · `sns.boxplot()` | Shape/skewness, density, median, IQR & outliers |
-| **Num × Num** | `sns.scatterplot(hue, style)` · `sns.pairplot()` | Correlations, clusters & pairwise separability |
-| **Num × Cat** | `sns.barplot()` · `sns.boxplot()` · `sns.lineplot()` | Group means, spread, or ordered time trends |
-| **Cat × Cat / Matrix** | `pd.crosstab()` → `heatmap` / `clustermap` | Frequencies & hierarchical similarity |
+| 1 Categorical | `sns.countplot()`, `plt.pie(autopct=...)` | Counts and percentage shares |
+| 1 Numerical | `sns.displot(kde=True)`, `sns.boxplot()` | Distribution, median, IQR, outliers |
+| Num × Num | `sns.scatterplot(hue, style)`, `sns.pairplot()` | Correlations, clusters, pairwise separability |
+| Num × Cat | `sns.barplot()`, `sns.boxplot()`, `sns.lineplot()` | Group means, spread, ordered time trends |
+| Cat × Cat / Matrix | `pd.crosstab()` → `heatmap` / `clustermap` | Frequencies and hierarchical similarity |
 
-## 2. Which Models Need Feature Scaling?
+## 2. Models & Feature Scaling
 
-| Need Scaling | Don't Need Scaling |
+| Require Scaling | Scale-Invariant |
 | :--- | :--- |
 | Linear / Logistic Regression | Decision Tree |
 | K-Nearest Neighbors (KNN) | Random Forest |
@@ -31,37 +26,27 @@
 | K-Means / Hierarchical Clustering | Naive Bayes |
 | PCA & Neural Networks | |
 
-## 3. Standardization vs. Normalization
+## 3. Scaler Selection
 
-| Situation | Go-To Scaler |
+| Situation | Choice |
 | :--- | :--- |
-| Unsure / roughly Gaussian data | `StandardScaler` |
-| Need exact `[0, 1]` bounds | `MinMaxScaler` |
-| Strong outliers in data | `RobustScaler` |
+| Gaussian-like data | `StandardScaler` |
+| Bounded `[0, 1]` range | `MinMaxScaler` |
+| Strong outliers present | `RobustScaler` |
 | Sparse matrix (mostly zeros) | `MaxAbsScaler` |
-| Need centered bounded range `[-1, 1]` | Mean Normalization |
+| Centered bounded range `[-1, 1]` | Mean Normalization |
 
-## 4. Which Categorical Encoder?
+## 4. Categorical Encoder Selection
 
-| Feature Type | Encoder | Important Note |
+| Feature Type | Encoder | Note |
 | :--- | :--- | :--- |
-| **Ordinal** (`Low < Med < High`) | `OrdinalEncoder` | Explicitly set `categories=[...]` |
-| **Nominal** (`Delhi`, `Mumbai`) | `OneHotEncoder` | `drop='first'` for linear models (dummy variable trap) |
-| **Target (`y`)** | `LabelEncoder` | Never use for nominal input features `X` |
-| **High-cardinality nominal** | Target / Frequency / Binary | Prevents curse of dimensionality |
+| Ordinal (`Low < Med < High`) | `OrdinalEncoder` | Explicitly specify `categories=[...]` |
+| Nominal (`Delhi`, `Mumbai`) | `OneHotEncoder` | `drop='first'` for linear models |
+| Target (`y`) | `LabelEncoder` | Use for `y` only |
+| High-cardinality nominal | Target / Frequency / Binary | Avoids curse of dimensionality |
 
-## 5. The Data Leakage Golden Rule
+## 5. Data Leakage Rule
 
 ```text
 Raw Data ──► train_test_split() ──► fit(X_train) ──► transform(X_train) & transform(X_test)
 ```
-
-Never fit a scaler, imputer, or encoder on the full dataset before splitting.
-
----
-
-<div align="center">
-
-[← Phase 3: Feature Engineering](phase-3.md) · [Back to Home](../README.md)
-
-</div>

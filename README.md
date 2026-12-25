@@ -1,48 +1,42 @@
-<div align="center">
-
 # Exploring ML
 
-*A hands-on Machine Learning repository documenting data gathering, exploratory data analysis, and feature engineering.*
+A hands-on Machine Learning repository documenting data gathering, exploratory data analysis, and feature engineering.
 
-![Current Phase](https://img.shields.io/badge/Phase_3-Categorical_Encoding-065F46?style=for-the-badge)
-![Progress](https://img.shields.io/badge/Progress-2%2F5_Phases-059669?style=for-the-badge)
+![Current Phase](https://img.shields.io/badge/Phase_3-Categorical_Encoding-065F46?style=flat-square)
+![Progress](https://img.shields.io/badge/Progress-2%2F5_Phases_Completed-059669?style=flat-square)
 ![Notebooks](https://img.shields.io/badge/Notebooks-10-F37626?style=flat-square&logo=jupyter&logoColor=white)
 ![Datasets](https://img.shields.io/badge/Unique_Datasets-12-3776AB?style=flat-square&logo=pandas&logoColor=white)
 
-[Roadmap](#roadmap) · [Structure](#structure) · [Phase 1](#phase-1) · [Phase 2](#phase-2) · [Phase 3](#phase-3) · [Quick Reference](#quick-reference)
-
-</div>
+[Roadmap](#roadmap) · [Structure](#repository-structure) · [Phase 1](#phase-1-data-gathering--ingestion-completed) · [Phase 2](#phase-2-eda--data-cleaning-completed) · [Phase 3](#phase-3-feature-engineering-in-progress) · [Quick Reference](#quick-reference)
 
 ---
 
-<a id="roadmap"></a>
 ## Roadmap
 
 ```mermaid
 flowchart LR
-    P1["✓ Phase 1<br/>Data Gathering"] --> P2["✓ Phase 2<br/>EDA & Cleaning"]
-    P2 --> P3["● Phase 3<br/>Feature Engineering<br/>(Scaling ✓ · Encoding ●)"]
+    P1["Phase 1<br/>Data Gathering (Done)"] --> P2["Phase 2<br/>EDA & Cleaning (Done)"]
+    P2 --> P3["Phase 3<br/>Feature Engineering (Current)"]
     P3 --> P4["Phase 4<br/>Model Building"]
     P4 --> P5["Phase 5<br/>Deployment"]
 
-    style P1 fill:#065f46,stroke:#064e3b,color:#fff,stroke-width:1.5px
-    style P2 fill:#065f46,stroke:#064e3b,color:#fff,stroke-width:1.5px
-    style P3 fill:#059669,stroke:#047857,color:#fff,stroke-width:2px
+    style P1 fill:#065f46,stroke:#064e3b,color:#fff
+    style P2 fill:#065f46,stroke:#064e3b,color:#fff
+    style P3 fill:#059669,stroke:#047857,color:#fff
     style P4 fill:#f5f0e6,stroke:#94a3b8,color:#334155
     style P5 fill:#f5f0e6,stroke:#94a3b8,color:#334155
 ```
 
-| Phase | Status | Focus | Details |
+| Phase | Status | Focus | Documentation |
 | :--- | :---: | :--- | :---: |
-| **Phase 1 · Data Gathering & Ingestion** | Completed | CSV/TSV, JSON, MySQL, REST APIs, Web Scraping | [View Page →](docs/phase-1.md) |
-| **Phase 2 · EDA & Data Cleaning** | Completed | 7-question audit, univariate, bi-/multivariate, profiling | [View Page →](docs/phase-2.md) |
-| **Phase 3 · Feature Engineering** | **In Progress** | Feature Scaling (completed), Categorical Encoding (current) | [View Page →](docs/phase-3.md) |
+| **Phase 1 · Data Gathering & Ingestion** | Completed | CSV/TSV, JSON, MySQL, REST APIs, Web Scraping | [docs/phase-1.md](docs/phase-1.md) |
+| **Phase 2 · EDA & Data Cleaning** | Completed | 7-question audit, univariate, bi-/multivariate, profiling | [docs/phase-2.md](docs/phase-2.md) |
+| **Phase 3 · Feature Engineering** | **In Progress** | Feature Scaling (completed), Categorical Encoding (current) | [docs/phase-3.md](docs/phase-3.md) |
 | **Phase 4 · Model Building & Evaluation** | Planned | Supervised & unsupervised models, cross-validation, tuning | — |
 | **Phase 5 · Deployment** | Planned | Serialization, API serving, pipeline automation | — |
 
 ---
 
-<a id="structure"></a>
 ## Repository Structure
 
 ```text
@@ -59,13 +53,12 @@ Machine Learning/
 │   ├── Standardization/            # standardization.ipynb and Social_Network_Ads.csv
 │   └── Normalization/              # Conceptual reference documented in Phase 3
 ├── Standardization/                # Extended standardization notebook (std.ipynb) and dataset
-├── docs/                           # Dedicated phase documentation pages
-└── README.md                       # Repository overview
+├── docs/                           # Phase-wise Markdown documentation
+└── README.md                       # Repository documentation
 ```
 
 ---
 
-<a id="phase-1"></a>
 ## Phase 1: Data Gathering & Ingestion (Completed)
 
 | Directory / Notebook | Dataset / Output | What It Does |
@@ -77,7 +70,6 @@ Machine Learning/
 
 ---
 
-<a id="phase-2"></a>
 ## Phase 2: EDA & Data Cleaning (Completed)
 
 ### Initial Data Audit — 7 Diagnostic Questions
@@ -86,26 +78,25 @@ Machine Learning/
 
 | # | Question | Method | Purpose / Finding |
 | :-: | :--- | :--- | :--- |
-| **1** | How big is the data? | `df.shape` | Confirms row and column counts (`650 × 8`). |
-| **2** | How does the data look? | `df.sample(5)` | Random sampling avoids ordering bias from `head()`. |
-| **3** | What are the column data types? | `df.dtypes`, `df.info()` | Identifies numeric vs string columns (e.g., `Price` stored with `$`). |
-| **4** | Are there missing values? | `df.isnull().sum()` | Checks null counts per column (`0` nulls in `books.csv`). |
-| **5** | What is the statistical summary? | `df.describe()` | Mean rating `4.64`, IQR `4.5–4.8`, years `2009–2021`. |
-| **6** | Are there duplicate rows? | `df.duplicated().sum()` | Verifies exact duplicates (`0` found). |
-| **7** | Are numerical columns correlated? | `df.corr(numeric_only=True)` | Linear correlation (`User Rating` vs `Year`: `0.291`). |
+| 1 | How big is the data? | `df.shape` | Confirms row and column counts (`650 × 8`). |
+| 2 | How does the data look? | `df.sample(5)` | Random sampling avoids ordering bias from `head()`. |
+| 3 | What are the column data types? | `df.dtypes`, `df.info()` | Identifies numeric vs string columns (e.g., `Price` stored with `$`). |
+| 4 | Are there missing values? | `df.isnull().sum()` | Checks null counts per column (`0` nulls in `books.csv`). |
+| 5 | What is the statistical summary? | `df.describe()` | Mean rating `4.64`, IQR `4.5–4.8`, years `2009–2021`. |
+| 6 | Are there duplicate rows? | `df.duplicated().sum()` | Verifies exact duplicates (`0` found). |
+| 7 | Are numerical columns correlated? | `df.corr(numeric_only=True)` | Linear correlation (`User Rating` vs `Year`: `0.291`). |
 
 ### Notebooks
 
 | Directory / Notebook | Dataset / Output | What It Does |
 | :--- | :--- | :--- |
-| [`Understanding of Data/dta.ipynb`](Understanding%20of%20Data/dta.ipynb) | [`books.csv`](Understanding%20of%20Data/books.csv) (650 × 8) | Performs the 7-question structural and statistical audit summarized above. |
+| [`Understanding of Data/dta.ipynb`](Understanding%20of%20Data/dta.ipynb) | [`books.csv`](Understanding%20of%20Data/books.csv) (650 × 8) | Performs the 7-question structural and statistical audit above. |
 | [`UniVariate Analysis/Uni_alys.ipynb`](UniVariate%20Analysis/Uni_alys.ipynb) | [`output.csv`](UniVariate%20Analysis/output.csv) (656 × 17) | Removes redundant index columns and plots single-feature categorical counts/shares and numerical distributions/outliers. |
 | [`Bi or MultiVariate Analysis/bi_multi_variate.ipynb`](Bi%20or%20MultiVariate%20Analysis/bi_multi_variate.ipynb) | `tips`, `flights`, `iris` | Explores multi-variable relationships using scatter, pair, bar, box, line, heatmap, and clustermap plots. |
 | [`Pandas Profiling/Pandas_prof.ipynb`](Pandas%20Profiling/Pandas_prof.ipynb) | [`tips_report.html`](Pandas%20Profiling/tips_report.html) | Generates an automated standalone HTML profiling report using `ydata_profiling`. |
 
 ---
 
-<a id="phase-3"></a>
 ## Phase 3: Feature Engineering (In Progress)
 
 > **Data Leakage Rule:** Always split first (`train_test_split`), fit transformers on `X_train` only, then apply `transform()` to both `X_train` and `X_test`.
@@ -144,11 +135,9 @@ Machine Learning/
 
 ---
 
-<a id="quick-reference"></a>
 ## Quick Reference
 
-<details>
-<summary><b>Decision Guide (EDA · Scaling · Encoding · Leakage)</b></summary>
+Full standalone sheet: [docs/cheat-sheet.md](docs/cheat-sheet.md)
 
 | Topic | Situation | Choice | Note |
 | :--- | :--- | :--- | :--- |
@@ -165,5 +154,3 @@ Machine Learning/
 | **Encoding** | Nominal data (unordered) | `OneHotEncoder` | `drop='first'` for linear models |
 | **Encoding** | Target variable (`y`) | `LabelEncoder` | Use for `y` only |
 | **Leakage** | Fitting transforms | `split → fit(X_train) → transform` | Never fit before splitting |
-
-</details>
