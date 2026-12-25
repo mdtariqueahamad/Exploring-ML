@@ -2,28 +2,30 @@
 
 # Exploring ML 🧠
 
-*A hands-on Machine Learning journey — documenting each stage from raw data ingestion to production models.*
+*A hands-on Machine Learning journey — from raw data ingestion and EDA to feature engineering and production-ready models.*
 
-![Current Phase](https://img.shields.io/badge/Phase_3-Feature_Engineering-2979FF?style=flat)
-![Progress](https://img.shields.io/badge/Progress-2%2F5_Phases_Completed-00C853?style=flat)
-![Notebooks](https://img.shields.io/badge/Notebooks-8-F37626?style=flat&logo=jupyter&logoColor=white)
-![Datasets](https://img.shields.io/badge/Datasets-11-3776AB?style=flat&logo=pandas&logoColor=white)
+![Current Phase](https://img.shields.io/badge/Phase_3-Feature_Engineering_(Encoding)-2979FF?style=for-the-badge)
+![Progress](https://img.shields.io/badge/Progress-2%2F5_Phases_Completed-00C853?style=for-the-badge)
+![Notebooks](https://img.shields.io/badge/Notebooks-11-F37626?style=flat-square&logo=jupyter&logoColor=white)
+![Datasets](https://img.shields.io/badge/Unique_Datasets-12-3776AB?style=flat-square&logo=pandas&logoColor=white)
 
-[Roadmap](#roadmap) · [Architecture](#architecture) · [Phase 1: Data Gathering](#phase-1) · [Phase 2: EDA & Cleaning](#phase-2) · [Phase 3: Feature Engineering](#phase-3) · [Skills](#skills)
+[Roadmap](#roadmap) · [Architecture](#architecture) · [Phase 1: Ingestion](#phase-1) · [Phase 2: EDA](#phase-2) · [Phase 3: Feature Engineering](#phase-3) · [Cheat Sheet](#cheat-sheet) · [Skills](#skills)
 
 </div>
+
+> **Why this README?** Designed as a living **quick-revision handbook** alongside my notebooks. Concepts I've mastered conceptually (even without a full code notebook) are documented here too so nothing slips during revision.
 
 ---
 
 <a id="roadmap"></a>
 ## ML Learning Roadmap
 
-Progressing sequentially through the end-to-end Machine Learning lifecycle. **Phase 1** and **Phase 2** are complete; I am currently entering **Phase 3: Feature Engineering**.
+Progressing sequentially through the end-to-end Machine Learning lifecycle. **Phases 1 & 2** are complete; in **Phase 3**, **Feature Scaling** is done and I am currently learning **Categorical Encoding**.
 
 ```mermaid
 flowchart LR
     P1["✓ Phase 1<br/>Data Gathering"] --> P2["✓ Phase 2<br/>EDA & Cleaning"]
-    P2 --> P3["● Phase 3<br/>Feature Engineering"]
+    P2 --> P3["● Phase 3<br/>Feature Engineering<br/>(Scaling ✓ · Encoding ●)"]
     P3 --> P4["Phase 4<br/>Model Building"]
     P4 --> P5["Phase 5<br/>Deployment"]
 
@@ -36,9 +38,9 @@ flowchart LR
 
 | Phase | Stage | Status | Core Focus | Artifacts |
 | :---: | :--- | :---: | :--- | :---: |
-| **1** | **Data Gathering & Ingestion** | Completed | CSV/TSV, JSON, MySQL, REST APIs, and HTML web scraping | 4 Notebooks · 9 Files |
+| **1** | **Data Gathering & Ingestion** | Completed | CSV/TSV, JSON, MySQL, REST APIs, and HTML web scraping | 4 Notebooks · 9 Data Files |
 | **2** | **EDA & Data Cleaning** | Completed | Data profiling, column pruning, univariate & multivariate plots | 4 Notebooks · 3 Files |
-| **3** | **Feature Engineering** | **Current** | Scaling, encoding, imputation, outlier handling, feature creation | *In Progress* |
+| **3** | **Feature Engineering** | **Current** | **Scaling ✓** · **Encoding ●** · Imputation · Outliers · Transforms | 3 Notebooks · 1 Dataset |
 | **4** | **Model Building & Evaluation** | Planned | Supervised & unsupervised models, cross-validation, tuning | — |
 | **5** | **Deployment** | Planned | Serialization, API serving, and pipeline automation | — |
 
@@ -63,7 +65,11 @@ graph LR
         B4["Auto Profiling<br/>Pandas_prof.ipynb"]
     end
 
-    P3["Phase 3 · Feature Engineering<br/>(Current Focus)"]
+    subgraph P3["Phase 3 · Feature Engineering"]
+        C1["✓ Standardization<br/>standardization.ipynb · std.ipynb"]
+        C2["✓ Normalization<br/>(Conceptual · 4 Types)"]
+        C3["● Categorical Encoding<br/>(Current Focus)"]
+    end
 
     P1 --> P2 --> P3
 
@@ -77,7 +83,7 @@ graph LR
 <a id="phase-1"></a>
 ## Phase 1: Data Gathering & Ingestion (Completed)
 
-Covers extracting real-world data across flat files, semi-structured payloads, relational databases, paginated APIs, and live web pages into clean Pandas DataFrames.
+Extracting real-world data across flat files, semi-structured payloads, relational databases, paginated APIs, and live web pages into clean Pandas DataFrames.
 
 | Module | Notebook | Data / Output | Core Techniques |
 | :--- | :--- | :--- | :--- |
@@ -136,13 +142,11 @@ Covers extracting real-world data across flat files, semi-structured payloads, r
 <a id="phase-2"></a>
 ## Phase 2: Exploratory Data Analysis & Data Cleaning (Completed)
 
-Focuses on systematically auditing raw datasets, pruning structural artifacts, uncovering distributions and outliers, mapping multi-variable relationships, and automating statistical profiling before feature transformation.
+Systematically auditing raw datasets, pruning structural artifacts, uncovering distributions and outliers, mapping multi-variable relationships, and automating statistical profiling before feature transformation.
 
 ### 1. Understanding of Data — Initial 7-Step Audit
 
 **Notebook:** [`Understanding of Data/dta.ipynb`](Understanding%20of%20Data/dta.ipynb) · **Dataset:** [`books.csv`](Understanding%20of%20Data/books.csv) (650 × 8)
-
-Establishes a repeatable first-pass diagnostic routine on any newly ingested table before touching plots or models:
 
 | # | Diagnostic Question | Method Used | Insight Surfaced on `books.csv` |
 | :-: | :--- | :--- | :--- |
@@ -154,26 +158,20 @@ Establishes a repeatable first-pass diagnostic routine on any newly ingested tab
 | **6** | Are there duplicate rows? | `df.duplicated().sum()` | Confirmed 0 exact duplicate records |
 | **7** | Are numerical columns correlated? | `df.corr(numeric_only=True)` | Measured linear correlation (`User Rating` vs `Year`: `0.291`) |
 
----
-
 ### 2. Univariate Analysis — Single-Feature Distributions
 
 **Notebook:** [`UniVariate Analysis/Uni_alys.ipynb`](UniVariate%20Analysis/Uni_alys.ipynb) · **Dataset:** [`output.csv`](UniVariate%20Analysis/output.csv) (656 × 17 cricket stats)
 
-Begins with structural cleanup—dropping redundant exported index columns (`Unnamed: 0`, `Unnamed: 0.1`) to isolate 14 meaningful attributes—then analyzes categorical and numerical distributions independently.
+Drops redundant exported index columns (`Unnamed: 0`, `Unnamed: 0.1`) to isolate 14 meaningful attributes, then analyzes categorical and numerical distributions independently.
 
 | Feature Type | Visualizations & Checks | Purpose |
 | :--- | :--- | :--- |
 | **Categorical** (`output`) | `sns.countplot()`, `value_counts().plot(kind="pie")`, `plt.pie(..., autopct="%1.1f%%")` | Compares class counts and exact percentage shares across categories |
 | **Numerical** (`Ave`, `SR`, `Mat`, `Runs`) | `sns.histplot()`, `sns.displot(..., kde=True)`, `sns.boxplot()`, `.min()` / `.max()` | Inspects skewness, density curves (KDE), IQR spread, bounds (`SR`: `0.0–183.33`), and extreme outliers |
 
----
-
 ### 3. Bi- & Multivariate Analysis — Feature Relationships
 
 **Notebook:** [`Bi or MultiVariate Analysis/bi_multi_variate.ipynb`](Bi%20or%20MultiVariate%20Analysis/bi_multi_variate.ipynb) · **Datasets:** Seaborn `tips`, `flights`, `iris`
-
-Explores interactions across two or more variables by pairing plots to feature-type combinations:
 
 | Variable Pairing | Technique | What It Reveals |
 | :--- | :--- | :--- |
@@ -182,44 +180,150 @@ Explores interactions across two or more variables by pairing plots to feature-t
 | **Categorical × Categorical** | `pd.crosstab()` + `sns.heatmap()`, `sns.clustermap()` | Contingency frequencies (`sex`/`size` vs `smoker`) and hierarchical similarity clustering |
 | **Pivoted Matrix** | `flights.pivot_table()` + `sns.heatmap()` | Monthly seasonal passenger intensity across years |
 
----
-
 ### 4. Automated Profiling — Rapid EDA Reports
 
 **Notebook:** [`Pandas Profiling/Pandas_prof.ipynb`](Pandas%20Profiling/Pandas_prof.ipynb) · **Artifact:** [`tips_report.html`](Pandas%20Profiling/tips_report.html)
 
-Uses `ydata_profiling.ProfileReport` on the `tips` dataset to generate a standalone interactive HTML audit—summarizing variable types, distributions, correlations, interactions, and data quality alerts in a single command.
-
-<details>
-<summary><b>Quick Plot Selection Guide (from Phase 2 Practice)</b></summary>
-
-- **1 Categorical:** Bar count (`countplot`) for exact counts · Pie chart (`autopct`) for share of total
-- **1 Numerical:** Histogram + KDE (`displot(kde=True)`) for shape/skew · Boxplot (`boxplot`) for median, IQR, and outliers
-- **Num + Num:** Scatter plot (`scatterplot`) with `hue`/`style` for up to 4 dimensions · `pairplot` for dataset-wide pairwise scan
-- **Num + Cat:** Bar plot (`barplot`) for group averages · Boxplot for distribution comparison · Line plot (`lineplot`) when the axis is ordered time
-- **Cat + Cat / Matrix:** `pd.crosstab()` → `heatmap` or `clustermap` · `pivot_table()` → `heatmap`
-
-</details>
+Uses `ydata_profiling.ProfileReport` on the `tips` dataset to generate a standalone interactive HTML audit summarizing variable types, distributions, correlations, interactions, and data quality alerts in one command.
 
 ---
 
 <a id="phase-3"></a>
 ## Phase 3: Feature Engineering (Current Focus)
 
-With ingestion and exploratory diagnostics complete, **Phase 3** shifts from understanding raw data to preparing model-ready features:
+With ingestion and EDA complete, **Phase 3** transforms raw features into model-ready inputs. Feature Transformation starts with **Feature Scaling** (numerical data) and **Categorical Encoding** (categorical data), expanding into deeper preprocessing techniques.
 
-- **Data Cleaning & Imputation:** Handling missing values, fixing type mismatches (e.g., currency strings like `$17.00`), and treating outliers spotted during EDA
-- **Feature Scaling:** Standardization (`StandardScaler`) and normalization (`MinMaxScaler`, `RobustScaler`)
-- **Categorical Encoding:** Ordinal encoding, one-hot encoding, and high-cardinality strategies
-- **Transformations & Pipelines:** Power/log transforms for skewed distributions, feature construction, and `ColumnTransformer` / `Pipeline` workflows
+```mermaid
+flowchart TD
+    FE["Phase 3: Feature Engineering"] --> FS["1. Feature Scaling (Numerical) ✓"]
+    FE --> CE["2. Categorical Encoding ●"]
+    FE --> UP["3. More Transformations (Planned)"]
+
+    FS --> STD["Standardization<br/>Z-Score (StandardScaler)"]
+    FS --> NORM["Normalization<br/>Min-Max · Mean · MaxAbs · Robust"]
+
+    CE --> ORD["Ordinal Encoding<br/>(Order Matters)"]
+    CE --> OHE["One-Hot Encoding<br/>(Nominal / No Order)"]
+    CE --> LBL["Label Encoding<br/>(Target Variable y)"]
+    CE --> ADV["High-Cardinality<br/>Target · Frequency · Binary"]
+
+    UP --> IMP["Imputation & Outliers"]
+    UP --> MATH["Power / Log & Binning"]
+    UP --> PIPE["ColumnTransformer & Pipeline"]
+
+    style FE fill:#1e3a8a,stroke:#1e40af,color:#fff
+    style FS fill:#00c853,stroke:#007e33,color:#fff
+    style CE fill:#2979ff,stroke:#0d47a1,color:#fff
+    style UP fill:#f1f5f9,stroke:#94a3b8,color:#475569
+```
+
+---
+
+### 1. Feature Scaling — Numerical Data (Completed)
+
+Feature scaling puts numerical features on a comparable scale so features with large magnitudes (e.g., `EstimatedSalary: 15,000–150,000`) do not dominate smaller features (e.g., `Age: 18–60`).
+
+> **Golden Rule (Avoid Data Leakage):** Always split the data **first**, then call `scaler.fit(X_train)` on the **training set only**, and apply `scaler.transform()` to both `X_train` and `X_test`.
+
+#### A. Standardization vs. Normalization (Quick Revision Table)
+
+| Family | Method | Scikit-learn Class | Formula | Output / Property | Best Used When |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **Standardization** | **Z-Score Scaling** | `StandardScaler` | $x' = \frac{x - \mu}{\sigma}$ | Mean = `0`, Std = `1` (unbounded) | Normal-like distributions, Logistic/Linear Regression, SVM, KNN, PCA, Neural Nets |
+| **Normalization** | **Min-Max Scaling** *(most popular)* | `MinMaxScaler` | $x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$ | Bounded `[0, 1]` | When exact min/max bounds are known (e.g., image pixels, Neural Nets); sensitive to outliers |
+| **Normalization** | **Mean Normalization** | *(custom / manual)* | $x' = \frac{x - \mu}{x_{\max} - x_{\min}}$ | Centered around `0`, within `[-1, 1]` | When centered features with bounded range are desired |
+| **Normalization** | **Max Absolute Scaling** | `MaxAbsScaler` | $x' = \frac{x}{\lvert x_{\max} \rvert}$ | Bounded `[-1, 1]`, keeps zeros `0` | Sparse datasets (e.g., TF-IDF, bag-of-words) |
+| **Normalization** | **Robust Scaling** | `RobustScaler` | $x' = \frac{x - \text{median}}{\text{IQR}}$ | Median = `0`, IQR = `1` | Datasets with **strong outliers** |
+
+> **Why is `normalization.ipynb` empty?** Min-Max scaling is mathematically straightforward to apply directly, so I focused my hands-on coding notebooks on Standardization's behavior, distribution checks, model accuracy impact, and outlier sensitivity — while documenting all 4 Normalization types above for complete revision.
+
+#### B. Feature Scaling Notebooks & Key Findings
+
+| Notebook | Dataset | What It Covers |
+| :--- | :--- | :--- |
+| [`Feature Engineering/Standardization/standardization.ipynb`](Feature%20Engineering/Standardization/standardization.ipynb) | [`Social_Network_Ads.csv`](Feature%20Engineering/Standardization/Social_Network_Ads.csv) (400 rows) | `train_test_split`, `StandardScaler` (`fit`/`transform`), before vs. after scatter & KDE plots |
+| [`Standardization/std.ipynb`](Standardization/std.ipynb) | [`Social_Network_Ads.csv`](Standardization/Social_Network_Ads.csv) (400 rows) | Extended comparison: `scaler.mean_`, `.describe()` check (`mean=0, std=1`), **model accuracy impact**, and **effect of outliers** |
+| [`Feature Engineering/Normalization/normalization.ipynb`](Feature%20Engineering/Normalization/normalization.ipynb) | — | Empty placeholder notebook (concepts & formulas documented above) |
+
+**Observed Model Impact (`std.ipynb`):**
+- **`LogisticRegression`:** `0.658` → **`0.867`** (+20.8% accuracy after `StandardScaler`)
+- **`DecisionTreeClassifier`:** `0.875` → `0.875` (unchanged — tree splits are scale-invariant)
+- **Outlier Effect:** Extreme synthetic points (`Age: 5, 90, 95`, `Salary: 1000, 250000, 350000`) visibly pull `StandardScaler` mean/std; shape stays preserved, outliers remain outliers.
+
+---
+
+### 2. Categorical Encoding — Categorical Data (Currently Learning)
+
+Machine learning algorithms require numerical inputs. Encoding converts categorical text labels into numbers based on whether **order matters**.
+
+| Data Type | Meaning | Encoding Method | Scikit-learn / Pandas | Example | Key Caveat |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ordinal** | Categories have a **meaningful rank / order** | **Ordinal Encoding** | `OrdinalEncoder(categories=[...])` | `Low < Medium < High` → `0, 1, 2` | Explicitly pass `categories` order; don't rely on alphabetical sorting |
+| **Nominal** | Categories have **no inherent order** | **One-Hot Encoding** | `OneHotEncoder()` / `pd.get_dummies()` | `City: {Delhi, Mumbai, Pune}` → binary columns | Use `drop='first'` for linear models to avoid the **dummy variable trap** (multicollinearity) |
+| **Target (`y`)** | Output class labels (classification) | **Label Encoding** | `LabelEncoder()` | `Purchased: {No, Yes}` → `0, 1` | Use **only** for the target column `y`, not nominal input features `X` |
+
+<details>
+<summary><b>Planned Encoding Methods for High-Cardinality Data</b></summary>
+
+When a nominal feature has dozens or hundreds of unique categories, One-Hot Encoding causes the *curse of dimensionality*. Strategies to learn next:
+
+- **Target / Mean Encoding:** Replaces each category with the mean of the target variable `y` for that category *(must use out-of-fold / smoothing to avoid leakage & overfitting)*.
+- **Frequency / Count Encoding:** Replaces each category with how often it appears in the training set.
+- **Binary Encoding:** Maps integers to binary digits across fewer columns ($\lceil \log_2(k) \rceil$ columns instead of $k$).
+- **Rare-Category Grouping:** Buckets infrequent categories into `"Other"` before One-Hot Encoding.
+
+</details>
+
+---
+
+### 3. Upcoming Topics in Phase 3 (Planned)
+
+| Topic | Techniques to Cover | Why It Matters |
+| :--- | :--- | :--- |
+| **Missing Value Imputation** | `SimpleImputer`, `KNNImputer`, `IterativeImputer`, missing indicators | Handles `NaN` values cleanly without dropping valuable rows |
+| **Outlier Handling** | Z-score method, IQR capping/trimming, percentile Winsorization | Reduces distortion in linear/distance-based models |
+| **Function & Power Transforms** | Log, Reciprocal, Square Root, **Box-Cox** (`> 0`), **Yeo-Johnson** (any real) | Makes skewed numerical distributions closer to Gaussian |
+| **Discretization / Binning** | Uniform, quantile, k-means binning (`KBinsDiscretizer`) | Captures non-linear effects and groups continuous ranges |
+| **Feature Construction & Selection** | Domain ratios/interactions, variance threshold, correlation/mutual info | Adds predictive signal and removes noisy/redundant features |
+| **Preprocessing Pipelines** | `ColumnTransformer`, `Pipeline`, `make_pipeline` | Keeps transformations reproducible, clean, and leakage-free |
+
+---
+
+<a id="cheat-sheet"></a>
+## Quick Revision Cheat Sheet
+
+<details>
+<summary><b>30-Second Decision Guide (Phases 1 → 3)</b></summary>
+
+- **Which plot should I pick?**
+  - **1 Categorical:** `countplot` (counts) · `pie` with `autopct` (share)
+  - **1 Numerical:** `displot(kde=True)` (shape/skew) · `boxplot` (median, IQR, outliers)
+  - **Num × Num:** `scatterplot(..., hue, style)` · `pairplot`
+  - **Num × Cat:** `barplot` (means) · `boxplot` (spread) · `lineplot` (ordered time)
+  - **Cat × Cat / Matrix:** `pd.crosstab()` → `heatmap`/`clustermap` · `pivot_table()` → `heatmap`
+- **Which models need Feature Scaling?**
+  - **Need Scaling:** Linear/Logistic Regression, KNN, SVM, K-Means, PCA, Neural Networks (gradient descent / distance-based)
+  - **Don't Need Scaling:** Decision Tree, Random Forest, Gradient Boosting / XGBoost / LightGBM (split-based)
+- **Standardization vs. Normalization?**
+  - **Unsure / normal-ish data:** Start with `StandardScaler`
+  - **Need fixed `[0, 1]` range:** `MinMaxScaler`
+  - **Strong outliers present:** `RobustScaler`
+  - **Sparse matrix (mostly zeros):** `MaxAbsScaler`
+- **Which Encoder should I pick?**
+  - **Order matters (input `X`):** `OrdinalEncoder`
+  - **No order (input `X`):** `OneHotEncoder` (consider `drop='first'` for linear models)
+  - **Target column (`y`):** `LabelEncoder`
+- **Leakage check:** Always `train_test_split` → `fit(X_train)` → `transform(X_train)` & `transform(X_test)`.
+
+</details>
 
 ---
 
 <a id="skills"></a>
 ## Skills & Progress Tracker
 
-<details open>
-<summary><b>Phase 1 — Data Gathering & Ingestion (Completed)</b></summary>
+<details>
+<summary><b>Phase 1 — Data Gathering & Ingestion (Completed · 7/7)</b></summary>
 
 - [x] Loading local and remote delimited files (`CSV`, `TSV`) with custom delimiters and header alignment
 - [x] Resolving character encoding errors (`latin-1`) and skipping malformed rows
@@ -231,8 +335,8 @@ With ingestion and exploratory diagnostics complete, **Phase 3** shifts from und
 
 </details>
 
-<details open>
-<summary><b>Phase 2 — EDA & Data Cleaning (Completed)</b></summary>
+<details>
+<summary><b>Phase 2 — EDA & Data Cleaning (Completed · 5/5)</b></summary>
 
 - [x] Running the 7-step structural dataset audit (`shape`, `sample`, `info`, `isnull`, `describe`, `duplicated`, `corr`)
 - [x] Removing index-export artifacts (`Unnamed: 0`) and inspecting column bounds
@@ -242,13 +346,16 @@ With ingestion and exploratory diagnostics complete, **Phase 3** shifts from und
 
 </details>
 
-<details>
-<summary><b>Phase 3 — Feature Engineering (In Progress)</b></summary>
+<details open>
+<summary><b>Phase 3 — Feature Engineering (In Progress · 2/8)</b></summary>
 
-- [ ] Missing value imputation strategies (simple, KNN, iterative)
-- [ ] Feature scaling (`StandardScaler`, `MinMaxScaler`, `RobustScaler`)
-- [ ] Categorical encoding (`OneHotEncoder`, `OrdinalEncoder`)
-- [ ] Mathematical & distribution transformations (log, Box-Cox, Yeo-Johnson, binning)
+- [x] Standardization (`StandardScaler`) — implementation, distribution plots, model accuracy & outlier analysis
+- [x] Normalization concepts — all 4 general types (`MinMaxScaler`, Mean Normalization, `MaxAbsScaler`, `RobustScaler`)
+- [ ] Categorical encoding *(current)* — `OrdinalEncoder`, `OneHotEncoder`, `LabelEncoder`, dummy variable trap
+- [ ] High-cardinality encoding — Target/Mean, Frequency, Binary encoding
+- [ ] Missing value imputation strategies (`SimpleImputer`, `KNNImputer`, `IterativeImputer`)
+- [ ] Outlier detection & handling (IQR, Z-score, Winsorization)
+- [ ] Mathematical & distribution transforms (log, reciprocal, Box-Cox, Yeo-Johnson, binning)
 - [ ] Composable preprocessing with `scikit-learn` `ColumnTransformer` and `Pipeline`
 
 </details>
