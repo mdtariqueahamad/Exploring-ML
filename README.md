@@ -7,7 +7,7 @@ A hands-on Machine Learning repository documenting data gathering, exploratory d
 ![Notebooks](https://img.shields.io/badge/Notebooks-10-F37626?style=flat-square&logo=jupyter&logoColor=white)
 ![Datasets](https://img.shields.io/badge/Unique_Datasets-12-3776AB?style=flat-square&logo=pandas&logoColor=white)
 
-[Roadmap](#roadmap) · [Structure](#repository-structure) · [Phase 1](#phase-1-data-gathering--ingestion-completed) · [Phase 2](#phase-2-eda--data-cleaning-completed) · [Phase 3](#phase-3-feature-engineering-in-progress) · [Quick Reference](#quick-reference)
+[Roadmap](#roadmap) · [Structure](#repository-structure) · [Phase 1](#phase-1-data-gathering--ingestion-completed) · [Phase 2](#phase-2-eda--data-cleaning-completed) · [Phase 3](#phase-3-feature-engineering-in-progress) · [Quick Reference](#quick-reference) · [Skills Tracker](#skills-tracker)
 
 ---
 
@@ -27,13 +27,13 @@ flowchart LR
     style P5 fill:#f5f0e6,stroke:#94a3b8,color:#334155
 ```
 
-| Phase | Status | Focus | Documentation |
-| :--- | :---: | :--- | :---: |
-| **Phase 1 · Data Gathering & Ingestion** | Completed | CSV/TSV, JSON, MySQL, REST APIs, Web Scraping | [docs/phase-1.md](docs/phase-1.md) |
-| **Phase 2 · EDA & Data Cleaning** | Completed | 7-question audit, univariate, bi-/multivariate, profiling | [docs/phase-2.md](docs/phase-2.md) |
-| **Phase 3 · Feature Engineering** | **In Progress** | Feature Scaling (completed), Categorical Encoding (current) | [docs/phase-3.md](docs/phase-3.md) |
-| **Phase 4 · Model Building & Evaluation** | Planned | Supervised & unsupervised models, cross-validation, tuning | — |
-| **Phase 5 · Deployment** | Planned | Serialization, API serving, pipeline automation | — |
+| Phase | Status | Core Focus | Artifacts |
+| :---: | :---: | :--- | :---: |
+| **1** | Completed | Data Gathering & Ingestion — CSV/TSV, JSON, MySQL, REST APIs, Web Scraping | 4 Notebooks · 9 Data Files |
+| **2** | Completed | EDA & Data Cleaning — 7-question audit, univariate, bi-/multivariate, profiling | 4 Notebooks · 3 Artifacts |
+| **3** | **In Progress** | Feature Engineering — Scaling (completed), Categorical Encoding (current) | 2 Notebooks · 1 Dataset |
+| **4** | Planned | Model Building & Evaluation — supervised/unsupervised models, cross-validation, tuning | — |
+| **5** | Planned | Deployment — serialization, API serving, pipeline automation | — |
 
 ---
 
@@ -53,20 +53,43 @@ Machine Learning/
 │   ├── Standardization/            # standardization.ipynb and Social_Network_Ads.csv
 │   └── Normalization/              # Conceptual reference documented in Phase 3
 ├── Standardization/                # Extended standardization notebook (std.ipynb) and dataset
-├── docs/                           # Phase-wise Markdown documentation
-└── README.md                       # Repository documentation
+└── README.md                       # Complete repository documentation
 ```
 
 ---
 
 ## Phase 1: Data Gathering & Ingestion (Completed)
 
+### Notebooks
+
 | Directory / Notebook | Dataset / Output | What It Does |
 | :--- | :--- | :--- |
-| [`CSV/working_with_csv.ipynb`](CSV/working_with_csv.ipynb) | 6 files (up to 19,158 rows) | Reads local and remote CSV/TSV files, handling delimiters, `latin-1` encoding, header offsets, chunking, date parsing, and converters. |
+| [`CSV/working_with_csv.ipynb`](CSV/working_with_csv.ipynb) | 6 datasets (up to 19,158 rows) | Reads local and remote CSV/TSV files, handling custom delimiters, `latin-1` encoding, header offsets, chunking, date parsing, and converters. |
 | [`JSON & SQL/working_with_json_and_sql.ipynb`](JSON%20%26%20SQL/working_with_json_and_sql.ipynb) | [`train.json`](JSON%20%26%20SQL/train.json) (39,774 rows) | Loads nested JSON files and live JSON endpoints, and queries a local MySQL database via `read_sql_query()`. |
 | [`Fetching from API/API.ipynb`](Fetching%20from%20API/API.ipynb) | [`cric_ply.csv`](Fetching%20from%20API/cric_ply.csv) (1,525 × 3) | Fetches paginated records across 60 API offsets using `.env` credentials and merges them into one CSV. |
 | [`WebScraping/webscrap.ipynb`](WebScraping/webscrap.ipynb) | [`companies_info.csv`](WebScraping/companies_info.csv) (40 × 8) | Scrapes company records across 10 pages with `BeautifulSoup`, custom headers, and fault-tolerant parsing. |
+
+### CSV Datasets Reference
+
+| File | Rows × Cols | Primary Technique |
+| :--- | :---: | :--- |
+| [`aug_train.csv`](CSV/aug_train.csv) | 19,158 × 14 | `index_col`, `usecols`, `dtype`, `na_values`, `chunksize` |
+| [`IPL Matches 2008-2020.csv`](CSV/IPL%20Matches%202008-2020.csv) | 816 × 17 | `parse_dates`, `converters` |
+| [`movie_titles_metadata.tsv`](CSV/movie_titles_metadata.tsv) | 617 × 6 | `sep='\t'`, explicit `names=[...]` |
+| [`zomato.csv`](CSV/zomato.csv) | 9,551 × 21 | `encoding='latin-1'` |
+| [`student_placement.csv`](CSV/student_placement.csv) | 500 × 4 | Baseline tabular ingestion |
+| [`test.csv`](CSV/test.csv) | 5 × 15 | `header=1` offset correction |
+
+### `pd.read_csv()` Parameter Reference
+
+| Technique | Parameter | Purpose |
+| :--- | :--- | :--- |
+| Remote Loading | `requests` + `StringIO` | Streams CSV text directly from web URLs into memory |
+| Custom Delimiters | `sep='\t'`, `names=[...]` | Parses TSVs and assigns missing header names |
+| Index & Header Shift | `index_col`, `header=1`, `nrows` | Promotes an ID column to index and skips metadata/blank rows |
+| Memory & Types | `usecols`, `dtype`, `chunksize=5000` | Filters columns, downcasts types, and streams large files in batches |
+| Encoding & Bad Lines | `encoding='latin-1'`, `error_bad_lines=False` | Prevents decode errors and skips malformed rows (`on_bad_lines='skip'` in modern Pandas) |
+| Dates, Nulls & Transforms | `parse_dates`, `na_values`, `converters` | Parses `datetime64`, maps placeholder strings to `NaN`, cleans values on read |
 
 ---
 
@@ -99,7 +122,7 @@ Machine Learning/
 
 ## Phase 3: Feature Engineering (In Progress)
 
-> **Data Leakage Rule:** Always split first (`train_test_split`), fit transformers on `X_train` only, then apply `transform()` to both `X_train` and `X_test`.
+> **Data Leakage Rule:** Split first (`train_test_split`), fit transformers on `X_train` only, then apply `transform()` to both `X_train` and `X_test`.
 
 ### 1. Feature Scaling — Numerical Data (Completed)
 
@@ -125,32 +148,96 @@ Machine Learning/
 | **Nominal** (unordered) | `OneHotEncoder` | `City → binary columns` | Use `drop='first'` for linear models to avoid multicollinearity. |
 | **Target (`y`)** | `LabelEncoder` | `No / Yes → 0, 1` | Use only for the target column `y`. |
 
-### 3. Planned Topics
+#### High-Cardinality Encoding (Planned)
 
-- **High-Cardinality Encoding:** Target/Mean, Frequency, Binary, and rare-category grouping
-- **Missing Value Imputation:** `SimpleImputer`, `KNNImputer`, `IterativeImputer`
-- **Outlier Handling:** Z-score, IQR capping/trimming, Winsorization
-- **Distribution Transforms:** Log, Reciprocal, Square Root, Box-Cox, Yeo-Johnson, Binning
-- **Pipelines:** `ColumnTransformer` and `Pipeline`
+- **Target / Mean Encoding:** Replaces categories with target mean (use out-of-fold / smoothing to prevent leakage).
+- **Frequency / Count Encoding:** Replaces categories with training-set frequency.
+- **Binary Encoding:** Encodes integers as binary digits across fewer columns.
+- **Rare-Category Grouping:** Buckets infrequent categories into `"Other"` before One-Hot Encoding.
+
+### 3. Planned Phase 3 Topics
+
+| Topic | Techniques | Purpose |
+| :--- | :--- | :--- |
+| Missing Value Imputation | `SimpleImputer`, `KNNImputer`, `IterativeImputer` | Handles missing values without dropping rows |
+| Outlier Handling | Z-score, IQR capping/trimming, Winsorization | Reduces distortion in linear and distance-based models |
+| Distribution Transforms | Log, Reciprocal, Sqrt, Box-Cox, Yeo-Johnson, Binning | Reduces skewness and captures non-linear ranges |
+| Feature Construction & Selection | Ratios, variance threshold, correlation/mutual info | Adds predictive signal and removes redundant features |
+| Pipelines | `ColumnTransformer`, `Pipeline` | Ensures reproducible, leakage-free preprocessing |
 
 ---
 
 ## Quick Reference
 
-Full standalone sheet: [docs/cheat-sheet.md](docs/cheat-sheet.md)
+### Plot Selection
 
-| Topic | Situation | Choice | Note |
-| :--- | :--- | :--- | :--- |
-| **EDA** | 1 Categorical feature | `countplot` / `pie(autopct)` | Counts vs percentage share |
-| **EDA** | 1 Numerical feature | `displot(kde=True)` / `boxplot` | Distribution, median, IQR, outliers |
-| **EDA** | Num × Num | `scatterplot` / `pairplot` | Use `hue` & `style` for extra dimensions |
-| **EDA** | Cat × Cat / Matrix | `crosstab` → `heatmap` / `clustermap` | Contingency frequencies & clustering |
-| **Scaling** | Gaussian-like data | `StandardScaler` | Mean `0`, Std `1` (LogReg, SVM, KNN, PCA) |
-| **Scaling** | Bounded `[0, 1]` range | `MinMaxScaler` | Sensitive to outliers |
-| **Scaling** | Strong outliers present | `RobustScaler` | Uses median and IQR |
-| **Scaling** | Sparse matrix | `MaxAbsScaler` | Scales to `[-1, 1]`, preserves zeros |
-| **Scaling** | Tree models (DT, RF, XGBoost) | Not required | Split-based models are scale-invariant |
-| **Encoding** | Ordinal data (ordered) | `OrdinalEncoder` | Pass explicit `categories` order |
-| **Encoding** | Nominal data (unordered) | `OneHotEncoder` | `drop='first'` for linear models |
-| **Encoding** | Target variable (`y`) | `LabelEncoder` | Use for `y` only |
-| **Leakage** | Fitting transforms | `split → fit(X_train) → transform` | Never fit before splitting |
+| Scenario | Plot(s) | Purpose |
+| :--- | :--- | :--- |
+| 1 Categorical | `sns.countplot()`, `plt.pie(autopct=...)` | Counts and percentage shares |
+| 1 Numerical | `sns.displot(kde=True)`, `sns.boxplot()` | Distribution, median, IQR, outliers |
+| Num × Num | `sns.scatterplot(hue, style)`, `sns.pairplot()` | Correlations, clusters, pairwise separability |
+| Num × Cat | `sns.barplot()`, `sns.boxplot()`, `sns.lineplot()` | Group means, spread, ordered time trends |
+| Cat × Cat / Matrix | `pd.crosstab()` → `heatmap` / `clustermap` | Frequencies and hierarchical similarity |
+
+### Models & Feature Scaling
+
+| Require Scaling | Scale-Invariant |
+| :--- | :--- |
+| Linear / Logistic Regression | Decision Tree |
+| K-Nearest Neighbors (KNN) | Random Forest |
+| Support Vector Machines (SVM) | Gradient Boosting / XGBoost / LightGBM |
+| K-Means / Hierarchical Clustering | Naive Bayes |
+| PCA & Neural Networks | |
+
+### Scaler & Encoder Selection
+
+| Situation | Choice | Note |
+| :--- | :--- | :--- |
+| Gaussian-like data | `StandardScaler` | Mean `0`, Std `1` |
+| Bounded `[0, 1]` range | `MinMaxScaler` | Sensitive to outliers |
+| Strong outliers present | `RobustScaler` | Uses median and IQR |
+| Sparse matrix (mostly zeros) | `MaxAbsScaler` | Scales to `[-1, 1]`, preserves zeros |
+| Centered bounded range `[-1, 1]` | Mean Normalization | Centers around `0` |
+| Ordinal data (`Low < Med < High`) | `OrdinalEncoder` | Explicitly specify `categories=[...]` |
+| Nominal data (`Delhi`, `Mumbai`) | `OneHotEncoder` | `drop='first'` for linear models |
+| Target variable (`y`) | `LabelEncoder` | Use for `y` only |
+| High-cardinality nominal | Target / Frequency / Binary | Avoids curse of dimensionality |
+
+### Data Leakage Workflow
+
+```text
+Raw Data ──► train_test_split() ──► fit(X_train) ──► transform(X_train) & transform(X_test)
+```
+
+---
+
+## Skills Tracker
+
+### Phase 1 — Data Gathering & Ingestion (Completed · 7/7)
+
+- [x] Loading local and remote delimited files (`CSV`, `TSV`) with custom delimiters and header alignment
+- [x] Resolving character encoding errors (`latin-1`) and skipping malformed rows
+- [x] Optimizing ingestion memory via `usecols`, `dtype`, and `chunksize`
+- [x] Parsing dates and applying in-flight `converters` and custom `na_values`
+- [x] Reading nested local `JSON` files, live JSON endpoints, and querying `MySQL` via `read_sql_query()`
+- [x] Building paginated REST API harvesters with `.env` secret management
+- [x] Scraping multi-page HTML listings with `BeautifulSoup` (`lxml`) and custom request headers
+
+### Phase 2 — EDA & Data Cleaning (Completed · 5/5)
+
+- [x] Running the 7-question structural dataset audit (`shape`, `sample`, `info`, `isnull`, `describe`, `duplicated`, `corr`)
+- [x] Removing index-export artifacts (`Unnamed: 0`) and inspecting column bounds
+- [x] Visualizing univariate categorical (`countplot`, `pie`) and numerical (`histplot`, `displot` + KDE, `boxplot`) distributions
+- [x] Analyzing bi-/multivariate relationships (`scatterplot`, `barplot`, `lineplot`, `pairplot`, `crosstab` + `heatmap`/`clustermap`)
+- [x] Generating automated interactive HTML EDA reports via `ydata_profiling`
+
+### Phase 3 — Feature Engineering (In Progress · 2/8)
+
+- [x] Standardization (`StandardScaler`) — implementation, distribution plots, model accuracy & outlier analysis
+- [x] Normalization concepts — all 4 general types (`MinMaxScaler`, Mean Normalization, `MaxAbsScaler`, `RobustScaler`)
+- [ ] Categorical encoding *(current)* — `OrdinalEncoder`, `OneHotEncoder`, `LabelEncoder`, dummy variable trap
+- [ ] High-cardinality encoding — Target/Mean, Frequency, Binary encoding
+- [ ] Missing value imputation strategies (`SimpleImputer`, `KNNImputer`, `IterativeImputer`)
+- [ ] Outlier detection & handling (IQR, Z-score, Winsorization)
+- [ ] Mathematical & distribution transforms (log, reciprocal, Box-Cox, Yeo-Johnson, binning)
+- [ ] Composable preprocessing with `scikit-learn` `ColumnTransformer` and `Pipeline`
